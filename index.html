@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para Angie Melina</title>
+    <!-- Fuentes de Google -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-pink: #fff0f5;
+            --soft-pink: #ffc2d1;
+            --accent-pink: #fb6f92;
+            --dark-pink: #c9184a;
+            --text-color: #4a2c38;
+            --card-bg: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: var(--bg-pink);
+            background-image: radial-gradient(var(--soft-pink) 1px, transparent 1px);
+            background-size: 24px 24px;
+            color: var(--text-color);
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Corazones flotantes de fondo */
+        .floating-hearts {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .bg-heart {
+            position: absolute;
+            color: var(--soft-pink);
+            opacity: 0.5;
+            animation: floatUp 10s linear infinite;
+            bottom: -50px;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0.6; }
+            100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* Pantalla de inicio (3 clics) */
+        #intro-screen {
+            position: fixed;
+            inset: 0;
+            background-color: var(--bg-pink);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+
+        #intro-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        #intro-title {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.8rem;
+            color: var(--dark-pink);
+            margin-bottom: 10px;
+        }
+
+        #intro-subtitle {
+            font-size: 1.1rem;
+            margin-bottom: 40px;
+            font-weight: 500;
+        }
+
+        .heart-btn-wrapper {
+            position: relative;
+            cursor: pointer;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        #main-heart {
+            width: 120px;
+            height: 120px;
+            fill: var(--accent-pink);
+            filter: drop-shadow(0 10px 20px rgba(251, 111, 146, 0.4));
+            transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275), fill 0.3s ease;
+        }
+
+        .heart-btn-wrapper:active #main-heart {
+            transform: scale(0.9);
+        }
+
+        #click-counter {
+            margin-top: 25px;
+            font-size: 1rem;
+            color: var(--dark-pink);
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        /* Contenedor principal */
+        #main-content {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 680px;
+            padding: 40px 20px 80px;
+            display: none;
+            flex-direction: column;
+            gap: 35px;
+            opacity: 0;
+            transition: opacity 1s ease;
+        }
+
+        #main-content.visible {
+            display: flex;
+            opacity: 1;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 5px;
+        }
+
+        header h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 3rem;
+            color: var(--dark-pink);
+            line-height: 1.1;
+        }
+
+        header p {
+            margin-top: 8px;
+            font-size: 0.95rem;
+            color: #8c4a5e;
+            font-weight: 600;
+        }
+
+        /* Tarjetas */
+        .card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(201, 24, 74, 0.08);
+            border: 1px solid rgba(255, 194, 209, 0.6);
+        }
+
+        .letter-text {
+            white-space: pre-line;
+            line-height: 1.75;
+            font-size: 1.02rem;
+            color: var(--text-color);
+        }
+
+        .poem-box {
+            margin: 20px 0;
+            padding: 20px;
+            background-color: #fff5f8;
+            border-left: 4px solid var(--accent-pink);
+            border-radius: 8px;
+            text-align: center;
+            font-style: italic;
+            white-space: pre-line;
+            line-height: 1.7;
+        }
+
+        .poem-title {
+            font-weight: 700;
+            font-style: normal;
+            color: var(--dark-pink);
+            display: block;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+
+        /* Reproductor de música */
+        .music-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 15px;
+            background: linear-gradient(135deg, #ffffff 0%, #fff0f5 100%);
+        }
+
+        .music-info h3 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.9rem;
+            color: var(--dark-pink);
+        }
+
+        .music-info p {
+            font-size: 0.9rem;
+            color: #8c4a5e;
+            font-weight: 600;
+        }
+
+        .play-btn {
+            background-color: var(--accent-pink);
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 50px;
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 6px 18px rgba(251, 111, 146, 0.35);
+            transition: transform 0.2s, background-color 0.2s;
+        }
+
+        .play-btn:hover {
+            background-color: var(--dark-pink);
+            transform: translateY(-2px);
+        }
+
+        .play-btn:active {
+            transform: translateY(0);
+        }
+
+        .music-note-status {
+            font-size: 0.85rem;
+            color: #8c4a5e;
+        }
+
+        /* Marco de foto estilo Polaroid */
+        .polaroid-wrapper {
+            display: flex;
+            justify-content: center;
+        }
+
+        .polaroid {
+            background: #ffffff;
+            padding: 15px 15px 25px 15px;
+            border-radius: 6px;
+            box-shadow: 0 12px 30px rgba(74, 44, 56, 0.14);
+            max-width: 380px;
+            width: 100%;
+            text-align: center;
+            transform: rotate(-1.2deg);
+            transition: transform 0.3s ease;
+        }
+
+        .polaroid:hover {
+            transform: rotate(0deg) scale(1.02);
+        }
+
+        .polaroid img {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 3px;
+            object-fit: cover;
+        }
+
+        .polaroid-caption {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.8rem;
+            color: var(--text-color);
+            margin-top: 15px;
+        }
+
+        /* Sección del botón de Año Nuevo */
+        .unlock-section {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        #unlock-btn {
+            background-color: var(--dark-pink);
+            color: #ffffff;
+            border: none;
+            padding: 16px 32px;
+            border-radius: 50px;
+            font-family: 'Quicksand', sans-serif;
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(201, 24, 74, 0.3);
+            transition: all 0.3s ease;
+            width: 100%;
+            max-width: 360px;
+        }
+
+        #unlock-btn:disabled {
+            background-color: #d8bcc4;
+            color: #7d616a;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        #countdown-text {
+            font-size: 0.92rem;
+            font-weight: 600;
+            color: #8c4a5e;
+        }
+
+        /* Contenido desbloqueado (1 de enero) */
+        #new-year-content {
+            display: none;
+            flex-direction: column;
+            gap: 35px;
+            animation: fadeIn 1s ease forwards;
+        }
+
+        #new-year-content.visible {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Video en proporción de celular (9:16) */
+        .video-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .video-frame {
+            width: 100%;
+            max-width: 320px;
+            aspect-ratio: 9 / 16;
+            background: #000;
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 12px 30px rgba(74, 44, 56, 0.2);
+            border: 4px solid #ffffff;
+        }
+
+        .video-frame video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* Cupón */
+        .coupon-card {
+            background: #fff5f8;
+            border: 2px dashed var(--accent-pink);
+            border-radius: 16px;
+            padding: 28px 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        .coupon-badge {
+            display: inline-block;
+            background: var(--accent-pink);
+            color: white;
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            padding: 5px 14px;
+            border-radius: 20px;
+            margin-bottom: 12px;
+        }
+
+        .coupon-card h3 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.3rem;
+            color: var(--dark-pink);
+            margin-bottom: 8px;
+        }
+
+        .coupon-card p {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--text-color);
+            margin-bottom: 6px;
+        }
+
+        .coupon-expiry {
+            font-size: 0.88rem;
+            color: #8c4a5e;
+            font-style: italic;
+        }
+
+        /* Modal del gato (a los 5 minutos) */
+        #cat-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(74, 44, 56, 0.55);
+            backdrop-filter: blur(3px);
+            z-index: 200;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        #cat-modal.show {
+            display: flex;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .cat-box {
+            background: #ffffff;
+            padding: 28px;
+            border-radius: 22px;
+            max-width: 340px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+            border: 2px solid var(--soft-pink);
+        }
+
+        .cat-box img {
+            width: 180px;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 14px;
+            margin-bottom: 15px;
+        }
+
+        .cat-box h4 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2rem;
+            color: var(--dark-pink);
+            margin-bottom: 8px;
+        }
+
+        .cat-box button {
+            margin-top: 15px;
+            background: var(--accent-pink);
+            color: #fff;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 30px;
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            #intro-title { font-size: 2.3rem; }
+            header h1 { font-size: 2.4rem; }
+            .card { padding: 22px 18px; }
+            .letter-text { font-size: 0.96rem; }
+            .polaroid { max-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="floating-hearts" id="floating-hearts"></div>
+
+    <!-- Pantalla inicial -->
+    <div id="intro-screen">
+        <h1 id="intro-title">Para Angie Melina</h1>
+        <p id="intro-subtitle">Toca el corazón 3 veces para abrir tu sorpresa</p>
+        
+        <div class="heart-btn-wrapper" id="heart-trigger" role="button" aria-label="Tocar corazón">
+            <svg id="main-heart" viewBox="0 0 24 24">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>
+        </div>
+        
+        <p id="click-counter">0 / 3</p>
+    </div>
+
+    <!-- Contenido Principal -->
+    <main id="main-content">
+        <header>
+            <h1>Angie Melina Tejada Cordoba</h1>
+            <p>31 de diciembre de 2026</p>
+        </header>
+
+        <!-- Carta 1 -->
+        <section class="card">
+            <div class="letter-text">Wenas wenasssss mi vida 💞
+
+Hoy 31 de diciembre termina este año tan bello, donde han pasado muchisimas cosas bellas, y sin duda tu has sido y eres lo q mas he amado de este año.
+
+Se que no estoy ahí contigo ni te veo desde ya hace como una semana, pero te amo tanto y anhelo que sea el dia en que vuelva a alourdes y poder ir a visitarte 🥺.
+
+Te amo muchisimo mi vida, y eres lo que mas amo de este mundo, quiero valorarte, cuidarte, tratarte de la mejor manera y darte todo lo que esta en mi posibilidad darte.
+
+Aqui estare siempre para ti, en los dias buenos y en los dias malos, en los dias de risas y en los dias de tristeza, quiero que sepas que siempre podras contar conmigo, no solo quiero ser tu novio sino que siempre ser tu amigo que estara ahi para sacarte una risa, y molestarte con Bangchan jsjsjs.
+
+Quiero dedicarte este poema que me encontre por ahi:</div>
+
+            <div class="poem-box">
+                <span class="poem-title">HASTA EL FIN DEL MUNDO</span>No solo es pasar los días contigo,
+tambien quiero 
+que cada minuto sea especial
+y conocer los lugares más reconditos.
+
+Ver el amanecer en Tulum,
+las estrellas en Nueva Zelanda,
+el brillo de las auroras en Islandia
+y admirar tu carita entre los cerezos de Japón.
+
+Quiero recorrer
+cada centímetro del planeta de tu mano
+y si es posible...
+
+Hasta el fin del mundo.</div>
+
+            <div class="letter-text">Te amo mucho mi vida y quiero amarte toda la vida 💘.
+
+Con mucho amor,
+Att. Joshua</div>
+        </section>
+
+        <!-- Reproductor de la canción -->
+        <section class="card music-card">
+            <div class="music-info">
+                <h3>Hermoso Cariño</h3>
+                <p>Vicente Fernández</p>
+            </div>
+            
+            <!-- REEMPLAZA "hermoso-carino.mp3" por el link raw de tu GitHub donde subas el MP3 -->
+            <audio id="our-song" preload="auto">
+                <source src="https://raw.githubusercontent.com/Lowgismo/NG/main/hermoso-carino.mp3" type="audio/mpeg">
+            </audio>
+
+            <button class="play-btn" id="music-toggle-btn">
+                <span id="music-icon">▶</span>
+                <span id="music-label">Reproducir nuestra canción</span>
+            </button>
+            <p class="music-note-status" id="music-status">Toca el botón para escucharla aquí mismo</p>
+        </section>
+
+        <!-- Foto con marco -->
+        <section class="polaroid-wrapper">
+            <div class="polaroid">
+                <img src="https://raw.githubusercontent.com/Lowgismo/NG/main/20261213_194323.jpg" alt="13 Diciembre 2026">
+                <div class="polaroid-caption">13 Diciembre 2026</div>
+            </div>
+        </section>
+
+        <!-- Botón bloqueado hasta el 1 de enero de 2027 -->
+        <section class="unlock-section">
+            <button id="unlock-btn" disabled>Abrir sorpresa de Año Nuevo</button>
+            <p id="countdown-text">Cargando reloj...</p>
+        </section>
+
+        <!-- Apartado oculto hasta el 1 de enero -->
+        <div id="new-year-content">
+            <!-- Carta 2 -->
+            <section class="card">
+                <div class="letter-text">Wenas wenassss Amada mia 💘💘💘💘
+
+Feliz año nuevo 🥳🥳🥳
+
+Si ves esto es porque ya es 1ro de enero ni que fuera Octubre XD
+Ok no
+
+Bueno solo quiero decirte que te amo muchisisisimooo, que eres lo mejor que me ha pasado en esta vida 🥺.
+
+Hoy 1 de enero solo quiero decirte que te amo, que siempre estaré aqui, que agradezco a Dios por cada cosa que hemos vivido, de cada historia, chisme, chiste y locuras que hemos hecho.
+
+Le pido a Dios que este 2027 sea de gran bendición para los dos, que todo lo que decidas hacer te salga bien, aunque el camino no sea facil que Dios te de fuerzas y personas en tu camino que te ayuden a seguir.
+
+En 2023 te conoci, en 2024 desapareciste 😢, en 2025 solo hablabamos raramente, mas en 2026 volvimos a encontrarnos y paso todo esto, y en este 2027 deseo con la ayuda de Dios que lo nuestro crezca y apoyarte en todo lo que hagas 💘.
+
+Y casualmente Matias tenia razon al final XDD.
+
+Espero te haya gustado esta sorpresa, es solo para ti, te amo muchisisisimo y eres la unica ante mis ojos y mi corazón, te amo muchisisisimo.
+
+Feliz año nuevo y prospero año 🫶
+
+Att.
+Tu novio Joshua 💞</div>
+            </section>
+
+            <!-- Video (proporción celular) -->
+            <section class="video-wrapper">
+                <div class="video-frame">
+                    <video controls playsinline preload="metadata">
+                        <source src="https://raw.githubusercontent.com/Lowgismo/NG/main/lv_7716846356127616274_20261230193823.mp4" type="video/mp4">
+                        Tu navegador no soporta la reproducción de video.
+                    </video>
+                </div>
+            </section>
+
+            <!-- Cupón -->
+            <section class="coupon-card">
+                <span class="coupon-badge">Cupón Especial</span>
+                <h3>Vale por lo que quieras</h3>
+                <p>Válido para cualquier cosa que desees, sin condiciones.</p>
+                <p class="coupon-expiry">Este cupón nunca vence 💘</p>
+            </section>
+        </div>
+    </main>
+
+    <!-- Popup del gato (a los 5 minutos, solo una vez) -->
+    <div id="cat-modal">
+        <div class="cat-box">
+            <img src="https://media.tenor.com/1s22-L1d9C8AAAAC/cat-kiss.gif" alt="Gato dando un beso">
+            <h4>¡Muack! 💋</h4>
+            <p>Un besito sorpresa por quedarte viendo esto.</p>
+            <button id="close-cat-btn">Cerrar</button>
+        </div>
+    </div>
+
+    <script>
+        // Corazones flotantes de fondo
+        const heartsContainer = document.getElementById('floating-hearts');
+        const heartSymbols = ['♥', '♡', '❤', '💗'];
+        for (let i = 0; i < 18; i++) {
+            const heart = document.createElement('span');
+            heart.classList.add('bg-heart');
+            heart.textContent = heartSymbols[Math.floor(Math.random() * heartSymbols.length)];
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.fontSize = (Math.random() * 18 + 12) + 'px';
+            heart.style.animationDuration = (Math.random() * 8 + 8) + 's';
+            heart.style.animationDelay = (Math.random() * 10) + 's';
+            heartsContainer.appendChild(heart);
+        }
+
+        // Lógica de los 3 clics en el corazón
+        let clicks = 0;
+        const heartTrigger = document.getElementById('heart-trigger');
+        const mainHeart = document.getElementById('main-heart');
+        const clickCounter = document.getElementById('click-counter');
+        const introScreen = document.getElementById('intro-screen');
+        const mainContent = document.getElementById('main-content');
+
+        heartTrigger.addEventListener('click', () => {
+            if (clicks >= 3) return;
+            clicks++;
+            clickCounter.textContent = `${clicks} / 3`;
+            
+            const scale = 1 + (clicks * 0.18);
+            mainHeart.style.transform = `scale(${scale})`;
+
+            if (clicks === 3) {
+                mainHeart.style.fill = '#c9184a';
+                setTimeout(() => {
+                    introScreen.classList.add('hidden');
+                    mainContent.classList.add('visible');
+                }, 400);
+            }
+        });
+
+        // Reproductor de audio
+        const audio = document.getElementById('our-song');
+        const musicBtn = document.getElementById('music-toggle-btn');
+        const musicIcon = document.getElementById('music-icon');
+        const musicLabel = document.getElementById('music-label');
+        const musicStatus = document.getElementById('music-status');
+
+        musicBtn.addEventListener('click', () => {
+            if (audio.paused) {
+                audio.play().then(() => {
+                    musicIcon.textContent = '⏸';
+                    musicLabel.textContent = 'Pausar canción';
+                    musicStatus.textContent = 'Reproduciendo...';
+                }).catch(() => {
+                    musicStatus.textContent = 'Sube el archivo hermoso-carino.mp3 a tu GitHub para que suene.';
+                });
+            } else {
+                audio.pause();
+                musicIcon.textContent = '▶';
+                musicLabel.textContent = 'Reproducir nuestra canción';
+                musicStatus.textContent = 'En pausa';
+            }
+        });
+
+        audio.addEventListener('ended', () => {
+            musicIcon.textContent = '▶';
+            musicLabel.textContent = 'Volver a escuchar';
+            musicStatus.textContent = 'Toca para reproducir de nuevo';
+        });
+
+        // Bloqueo hasta el 1 de enero de 2027 (hora local)
+        const unlockDate = new Date(2027, 0, 1, 0, 0, 0);
+        const unlockBtn = document.getElementById('unlock-btn');
+        const countdownText = document.getElementById('countdown-text');
+        const newYearContent = document.getElementById('new-year-content');
+
+        function checkUnlockTime() {
+            const now = new Date();
+            const diff = unlockDate - now;
+
+            if (diff <= 0) {
+                unlockBtn.disabled = false;
+                unlockBtn.textContent = 'Abrir sorpresa de Año Nuevo 🎆';
+                countdownText.textContent = '¡Ya es 1 de enero! Ya puedes abrirla.';
+                clearInterval(timerInterval);
+            } else {
+                const hours = Math.floor(diff / (1000 * 60 * 60));
+                const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+                countdownText.textContent = `Se desbloquea el 1 de enero (faltan ${hours}h ${minutes}m ${seconds}s)`;
+            }
+        }
+
+        const timerInterval = setInterval(checkUnlockTime, 1000);
+        checkUnlockTime();
+
+        unlockBtn.addEventListener('click', () => {
+            if (unlockBtn.disabled) return;
+            newYearContent.classList.add('visible');
+            newYearContent.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+
+        // Gato dando un beso a los 5 minutos (300,000 ms), solo una vez
+        const catModal = document.getElementById('cat-modal');
+        const closeCatBtn = document.getElementById('close-cat-btn');
+        let catShown = false;
+
+        setTimeout(() => {
+            if (!catShown) {
+                catShown = true;
+                catModal.classList.add('show');
+            }
+        }, 300000);
+
+        closeCatBtn.addEventListener('click', () => {
+            catModal.classList.remove('show');
+        });
+    </script>
+</body>
+</html>
